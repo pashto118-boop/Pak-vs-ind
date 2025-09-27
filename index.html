@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pakistan vs India Voting</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #000;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+    .container { margin-top: 20px; padding: 20px; }
+    img {
+      width: 300px;
+      border: 5px solid gold;
+      border-radius: 12px;
+      box-shadow: 0 0 25px red, 0 0 50px yellow;
+    }
+    .btn {
+      display: block;
+      margin: 15px auto;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(45deg, green, darkgreen);
+      transition: 0.3s;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .hidden { display: none; }
+    .payment-box, .share-box {
+      margin-top: 20px;
+      padding: 20px;
+      border: 2px solid #fff;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+    }
+    input {
+      padding: 10px;
+      margin-top: 10px;
+      width: 80%;
+      border-radius: 8px;
+      border: none;
+    }
+    .share-btn { background: #25D366; color: white; }
+    .payment-option, .vote-btn {
+      display: inline-block;
+      margin: 10px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+    .payment-option { background: gray; color: white; }
+    .payment-option.selected { background: green; box-shadow: 0 0 15px lime; }
+    .vote-btn { background: darkred; color: white; }
+    .vote-btn.selected { background: darkgreen; box-shadow: 0 0 15px lime; }
+    .highlight-text {
+      font-size: 18px; font-weight: bold;
+      color: yellow; background: red;
+      padding: 10px; border-radius: 10px;
+      animation: blink 1s infinite alternate;
+      margin-top: 15px;
+    }
+    @keyframes blink {
+      from { background: red; color: yellow; }
+      to { background: yellow; color: red; }
+    }
+    .congrats {
+      font-size: 24px;
+      font-weight: bold;
+      color: gold;
+      margin-bottom: 10px;
+      animation: pop 1s ease-in-out;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .step-complete {
+      font-size: 16px;
+      color: lime;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .reward-text {
+      font-size: 20px;
+      font-weight: bold;
+      color: cyan;
+      margin-top: 15px;
+      animation: blinkReward 1s infinite alternate;
+    }
+    @keyframes blinkReward {
+      from { color: cyan; }
+      to { color: lime; }
+    }
+    .ad-container { margin: 20px auto; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🏆 Pakistan vs India Asia Cup Final 2025 🏆</h1>
+    <img src="https://i.postimg.cc/t473yh2f/pak.gif" alt="Pakistan vs India GIF">
+
+    <!-- Adsterra Social Ad Above Voting Section -->
+    <div class="ad-container">
+      <script type='text/javascript' src='//pl27735174.revenuecpmgate.com/01/f1/8f/01f18f28df4708e6c9204d351aa861ab.js'></script>
+    </div>
+
+    <h2 id="voteSection">Vote Now!</h2>
+    <div>
+      <span class="vote-btn" onclick="selectVote(this,'Pakistan')">A: Pakistan 🇵🇰</span>
+      <span class="vote-btn" onclick="selectVote(this,'India')">B: India 🇮🇳</span>
+    </div>
+    <p id="voteComplete" class="step-complete hidden">✅ Vote Completed!</p>
+
+    <!-- Payment Section -->
+    <div id="paymentBox" class="payment-box hidden">
+      <h3>Choose Payment Method</h3>
+      <div>
+        <span class="payment-option" onclick="selectPayment(this,'Easypaisa')">Easypaisa</span>
+        <span class="payment-option" onclick="selectPayment(this,'JazzCash')">JazzCash</span>
+        <span class="payment-option" onclick="selectPayment(this,'Paytm')">Paytm</span>
+        <span class="payment-option" onclick="selectPayment(this,'Other')">Other</span>
+      </div>
+      <br>
+      <input type="text" id="accountNumber" placeholder="Enter Account Number">
+      <br>
+      <button class="btn" onclick="confirmPayment()">Confirm Payment Info</button>
+      <p id="paymentComplete" class="step-complete hidden">✅ Payment Completed!</p>
+    </div>
+
+    <!-- Share Section -->
+    <div id="shareBox" class="share-box hidden">
+      <h2 class="congrats">🎉 Congratulations! 🎉</h2>
+      <h3>✅ Your payment detail received</h3>
+      <p class="highlight-text">
+        Match ki baad Apna reward hasil karni kiliyay esko 5 Whatsapp friends ya groups may share kare!
+      </p>
+      <a id="whatsappShare" class="btn share-btn" target="_blank" onclick="setSharedFlag()">
+        📲 Share on WhatsApp
+      </a>
+      <p id="shareComplete" class="step-complete hidden">✅ Process Completed!</p>
+      <p id="rewardText" class="reward-text hidden">⏳ Wait for your reward...</p>
+    </div>
+
+    <!-- Adsterra Share Ad Container (dynamically loaded) -->
+    <div class="ad-container" id="adsterraShareContainer"></div>
+
+  </div>
+
+  <script>
+    let selectedVote = "";
+    let selectedPayment = "";
+
+    window.onload = function() {
+      document.getElementById("voteSection").scrollIntoView({ behavior: "smooth" });
+
+      if (localStorage.getItem("shared") === "true") {
+        showShareBox(); // Dynamically show share box and load ad
+        document.getElementById("shareComplete").classList.remove("hidden");
+        document.getElementById("rewardText").classList.remove("hidden");
+      }
+    }
+
+    function selectVote(element, team) {
+      selectedVote = team;
+      document.querySelectorAll('.vote-btn').forEach(btn => btn.classList.remove('selected'));
+      element.classList.add('selected');
+      document.getElementById("voteComplete").classList.remove("hidden");
+      document.getElementById("paymentBox").classList.remove("hidden");
+      document.getElementById("paymentBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function selectPayment(element, method) {
+      document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+      element.classList.add('selected');
+      selectedPayment = method;
+    }
+
+    function confirmPayment() {
+      let acc = document.getElementById("accountNumber").value;
+      if (selectedPayment === "") { alert("⚠️ Please select a payment method!"); return; }
+      if (acc === "") { alert("⚠️ Please enter account number!"); return; }
+      document.getElementById("paymentComplete").classList.remove("hidden");
+      showShareBox(); // Show share box and load Adsterra ad
+
+      let shareText = `PAK VS IND ASIA CUP FINAL 2025! 
+5000💰 JEETNI KA SHANDAR MOQA🔥💰🔥
+ABHI VOTE KARO AWAR CORRECT ANSWER PAR 5000💰 JEETO
+PAYTM/JAZZCASH/EASYPAISA MAY INSTANT MONEY HASIL KARO
+I voted: ${selectedVote}
+
+👉 Click here to Vote & Win: https://yourwebsite.com`;
+
+      document.getElementById("whatsappShare").href =
+        "https://api.whatsapp.com/send?text=" + encodeURIComponent(shareText);
+    }
+
+    function setSharedFlag() {
+      localStorage.setItem("shared", "true");
+    }
+
+    // Function to show share box and dynamically load Adsterra ad
+    function showShareBox() {
+      document.getElementById("shareBox").classList.remove("hidden");
+      document.getElementById("shareBox").scrollIntoView({ behavior: "smooth" });
+
+      if (!document.getElementById("adsterraShareScript")) {
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.id = 'adsterraShareScript';
+        s.src = '//pl27735402.revenuecpmgate.com/fa/2f/1a/fa2f1a41f27ecb61c26c0f26debbb26c.js';
+        document.getElementById("adsterraShareContainer").appendChild(s);
+      }
+    }
+  </script>
+
+</body>
+</html>
+<script type="text/javascript">
+    atOptions = {
+        'key' : 'c68b7ab834b0ac2a66118921e2545766',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+    };
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/c68b7ab834b0ac2a66118921e2545766/invoke.js"></script>
+<script type="text/javascript">
+    atOptions = {
+        'key' : 'c68b7ab834b0ac2a66118921e2545766',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : 468,
+        'params' : {}
+    };
+</script>
+<script type="text/javascript" src="//www.highperformanceformat.com/c68b7ab834b0ac2a66118921e2545766/invoke.js"></script>
